@@ -1,0 +1,208 @@
+# =============================================================================
+# nmstateconfig.yaml - NMStateConfig custom resources (static IPs, no DHCP)
+#
+# Part of the ZTP-manifest flow (install-dir/cluster-manifests/).
+# One NMStateConfig per host, matched by MAC address.
+#
+# The FIRST NMStateConfig in this file (master-0) becomes the rendezvous
+# host, because this flow uses no agent-config.yaml.
+#
+# namespace + label must match infraenv.yaml:
+#   InfraEnv.spec.nmStateConfigLabelSelector.matchLabels
+#     infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+# =============================================================================
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: master-0
+  namespace: CHANGEME_CLUSTER_NAME
+  labels:
+    infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+spec:
+  interfaces:
+    - name: ens192
+      macAddress: "CHANGEME_MASTER0_MAC"
+  config:
+    interfaces:
+      - name: ens192
+        type: ethernet
+        state: up
+        mac-address: "CHANGEME_MASTER0_MAC"
+        ipv4:
+          enabled: true
+          dhcp: false
+          address:
+            - ip: CHANGEME_MASTER0_IP
+              prefix-length: CHANGEME_PREFIX_LENGTH
+        ipv6:
+          enabled: false
+    dns-resolver:
+      config:
+        search:
+          - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+          - CHANGEME_BASE_DOMAIN
+        server:
+          - CHANGEME_DNS_SERVER
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: CHANGEME_GATEWAY_IP
+          next-hop-interface: ens192
+          table-id: 254
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: master-1
+  namespace: CHANGEME_CLUSTER_NAME
+  labels:
+    infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+spec:
+  interfaces:
+    - name: ens192
+      macAddress: "CHANGEME_MASTER1_MAC"
+  config:
+    interfaces:
+      - name: ens192
+        type: ethernet
+        state: up
+        mac-address: "CHANGEME_MASTER1_MAC"
+        ipv4:
+          enabled: true
+          dhcp: false
+          address:
+            - ip: CHANGEME_MASTER1_IP
+              prefix-length: CHANGEME_PREFIX_LENGTH
+        ipv6:
+          enabled: false
+    dns-resolver:
+      config:
+        search:
+          - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+          - CHANGEME_BASE_DOMAIN
+        server:
+          - CHANGEME_DNS_SERVER
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: CHANGEME_GATEWAY_IP
+          next-hop-interface: ens192
+          table-id: 254
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: master-2
+  namespace: CHANGEME_CLUSTER_NAME
+  labels:
+    infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+spec:
+  interfaces:
+    - name: ens192
+      macAddress: "CHANGEME_MASTER2_MAC"
+  config:
+    interfaces:
+      - name: ens192
+        type: ethernet
+        state: up
+        mac-address: "CHANGEME_MASTER2_MAC"
+        ipv4:
+          enabled: true
+          dhcp: false
+          address:
+            - ip: CHANGEME_MASTER2_IP
+              prefix-length: CHANGEME_PREFIX_LENGTH
+        ipv6:
+          enabled: false
+    dns-resolver:
+      config:
+        search:
+          - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+          - CHANGEME_BASE_DOMAIN
+        server:
+          - CHANGEME_DNS_SERVER
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: CHANGEME_GATEWAY_IP
+          next-hop-interface: ens192
+          table-id: 254
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: worker-0
+  namespace: CHANGEME_CLUSTER_NAME
+  labels:
+    infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+spec:
+  interfaces:
+    - name: ens192
+      macAddress: "CHANGEME_WORKER0_MAC"
+  config:
+    interfaces:
+      - name: ens192
+        type: ethernet
+        state: up
+        mac-address: "CHANGEME_WORKER0_MAC"
+        ipv4:
+          enabled: true
+          dhcp: false
+          address:
+            - ip: CHANGEME_WORKER0_IP
+              prefix-length: CHANGEME_PREFIX_LENGTH
+        ipv6:
+          enabled: false
+    dns-resolver:
+      config:
+        search:
+          - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+          - CHANGEME_BASE_DOMAIN
+        server:
+          - CHANGEME_DNS_SERVER
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: CHANGEME_GATEWAY_IP
+          next-hop-interface: ens192
+          table-id: 254
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: worker-1
+  namespace: CHANGEME_CLUSTER_NAME
+  labels:
+    infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+spec:
+  interfaces:
+    - name: ens192
+      macAddress: "CHANGEME_WORKER1_MAC"
+  config:
+    interfaces:
+      - name: ens192
+        type: ethernet
+        state: up
+        mac-address: "CHANGEME_WORKER1_MAC"
+        ipv4:
+          enabled: true
+          dhcp: false
+          address:
+            - ip: CHANGEME_WORKER1_IP
+              prefix-length: CHANGEME_PREFIX_LENGTH
+        ipv6:
+          enabled: false
+    dns-resolver:
+      config:
+        search:
+          - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+          - CHANGEME_BASE_DOMAIN
+        server:
+          - CHANGEME_DNS_SERVER
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: CHANGEME_GATEWAY_IP
+          next-hop-interface: ens192
+          table-id: 254

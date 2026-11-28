@@ -1,0 +1,24 @@
+# =============================================================================
+# infraenv.yaml - settings for the agent ISO (discovery image)
+#   - selects the NMStateConfigs via label
+#   - NTP servers for the disconnected environment
+# =============================================================================
+apiVersion: agent-install.openshift.io/v1beta1
+kind: InfraEnv
+metadata:
+  name: CHANGEME_CLUSTER_NAME
+  namespace: CHANGEME_CLUSTER_NAME
+spec:
+  clusterRef:
+    name: CHANGEME_CLUSTER_NAME               # ClusterDeployment
+    namespace: CHANGEME_CLUSTER_NAME
+  cpuArchitecture: x86_64
+  pullSecretRef:
+    name: pull-secret
+  sshAuthorizedKey: 'CHANGEME_SSH_PUBLIC_KEY'
+  nmStateConfigLabelSelector:
+    matchLabels:
+      infraenvs.agent-install.openshift.io: CHANGEME_CLUSTER_NAME
+  # Clock skew between nodes makes the installation fail
+  additionalNTPSources:
+    - CHANGEME_NTP_SERVER

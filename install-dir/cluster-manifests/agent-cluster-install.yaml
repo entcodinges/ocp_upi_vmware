@@ -1,0 +1,75 @@
+# =============================================================================
+# agent-cluster-install.yaml - topology, networking, VIPs, platform
+#   (required by the ZTP-manifest flow, references ClusterDeployment
+#    and ClusterImageSet)
+#
+# platformType VSphere + apiVIPs/ingressVIPs -> the cluster runs its own
+# keepalived/HAProxy, no external load balancer needed.
+#
+# vCenter credentials and failure domains are passed through the
+# "install-config-overrides" annotation (JSON). Its content is the
+# install-config.yaml "platform.vsphere" section - the same structure as
+# in ../../install-config.yaml. Keep the JSON valid:
+#   python3 -c 'import yaml,json,sys;d=yaml.safe_load(open(sys.argv[1]));json.loads(d["metadata"]["annotations"]["agent-install.openshift.io/install-config-overrides"]);print("ok")' agent-cluster-install.yaml
+# =============================================================================
+apiVersion: extensions.hive.openshift.io/v1beta1
+kind: AgentClusterInstall
+metadata:
+  name: CHANGEME_CLUSTER_NAME
+  namespace: CHANGEME_CLUSTER_NAME
+  annotations:
+    agent-install.openshift.io/install-config-overrides: |
+      {
+        "platform": {
+          "vsphere": {
+            "vcenters": [
+              {
+                "server": "CHANGEME_VCENTER_FQDN",
+                "port": 443,
+                "user": "CHANGEME_VCENTER_USER",
+                "password": "CHANGEME_VCENTER_PASSWORD",
+                "datacenters": ["CHANGEME_DATACENTER"]
+              }
+            ],
+            "failureDomains": [
+              {
+                "name": "fd-1",
+                "region": "region-1",
+                "zone": "zone-1",
+                "server": "CHANGEME_VCENTER_FQDN",
+                "topology": {
+                  "datacenter": "CHANGEME_DATACENTER",
+                  "computeCluster": "/CHANGEME_DATACENTER/host/CHANGEME_COMPUTE_CLUSTER",
+                  "networks": ["CHANGEME_PORTGROUP"],
+                  "datastore": "/CHANGEME_DATACENTER/datastore/CHANGEME_DATASTORE",
+                  "resourcePool": "/CHANGEME_DATACENTER/host/CHANGEME_COMPUTE_CLUSTER/Resources",
+                  "folder": "/CHANGEME_DATACENTER/vm/CHANGEME_CLUSTER_NAME"
+                }
+              }
+            ]
+          }
+        }
+      }
+spec:
+  clusterDeploymentRef:
+    name: CHANGEME_CLUSTER_NAME
+  imageSetRef:
+    name: openshift-CHANGEME_OCP_VERSION      # must match cluster-image-set.yaml
+  platformType: VSphere
+  apiVIPs:
+    - CHANGEME_API_VIP
+  ingressVIPs:
+    - CHANGEME_INGRESS_VIP
+  networking:
+    networkType: OVNKubernetes
+    machineNetwork:
+      - cidr: CHANGEME_MACHINE_NETWORK_CIDR
+    clusterNetwork:
+      - cidr: 10.128.0.0/14                   # must not overlap with existing networks
+        hostPrefix: 23
+    serviceNetwork:
+      - 172.30.0.0/16
+  provisionRequirements:
+    controlPlaneAgents: 3
+    workerAgents: 2                           # must match the worker NMStateConfigs
+  sshPublicKey: 'CHANGEME_SSH_PUBLIC_KEY'

@@ -1,0 +1,25 @@
+# =============================================================================
+# cluster-deployment.yaml - cluster identity (name, domain, pull secret)
+#   API:     api.CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+#   Ingress: *.apps.CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+# =============================================================================
+apiVersion: hive.openshift.io/v1
+kind: ClusterDeployment
+metadata:
+  name: CHANGEME_CLUSTER_NAME
+  namespace: CHANGEME_CLUSTER_NAME
+spec:
+  baseDomain: CHANGEME_BASE_DOMAIN
+  clusterName: CHANGEME_CLUSTER_NAME
+  clusterInstallRef:
+    group: extensions.hive.openshift.io
+    kind: AgentClusterInstall
+    name: CHANGEME_CLUSTER_NAME
+    version: v1beta1
+  controlPlaneConfig:
+    servingCertificates: {}
+  platform:
+    agentBareMetal:
+      agentSelector: {}
+  pullSecretRef:
+    name: pull-secret

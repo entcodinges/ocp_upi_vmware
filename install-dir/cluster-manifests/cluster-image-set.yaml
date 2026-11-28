@@ -1,0 +1,14 @@
+# =============================================================================
+# cluster-image-set.yaml - OpenShift release image to install
+#
+# Must point to the release image in your MIRROR registry, and its version
+# must match the openshift-install binary you use (extract the binary
+# from this same release image).
+#   Get the digest: oc adm release info CHANGEME_MIRROR_REGISTRY/openshift/release-images:CHANGEME_OCP_VERSION-x86_64
+# =============================================================================
+apiVersion: hive.openshift.io/v1
+kind: ClusterImageSet
+metadata:
+  name: openshift-CHANGEME_OCP_VERSION
+spec:
+  releaseImage: CHANGEME_MIRROR_REGISTRY/openshift/release-images:CHANGEME_OCP_VERSION-x86_64

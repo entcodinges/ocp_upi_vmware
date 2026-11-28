@@ -1,0 +1,109 @@
+# =============================================================================
+# install-config.yaml - OpenShift Agent-based Installer on VMware vSphere
+#   - Disconnected (mirror registry)
+#   - Static IPs (no DHCP) -> networking defined in agent-config.yaml
+#
+# NOTE: openshift-install CONSUMES (deletes) this file. Keep a copy in git
+#       and run the installer on a copy inside a working directory.
+# =============================================================================
+apiVersion: v1
+baseDomain: CHANGEME_BASE_DOMAIN
+metadata:
+  name: CHANGEME_CLUSTER_NAME
+
+# -----------------------------------------------------------------------------
+# Nodes
+# -----------------------------------------------------------------------------
+controlPlane:
+  name: master
+  architecture: amd64
+  hyperthreading: Enabled
+  replicas: 3
+compute:
+  - name: worker
+    architecture: amd64
+    hyperthreading: Enabled
+    replicas: 2                          # must match number of workers in agent-config.yaml
+
+# -----------------------------------------------------------------------------
+# Networking
+# -----------------------------------------------------------------------------
+networking:
+  networkType: OVNKubernetes
+  machineNetwork:
+    - cidr: CHANGEME_MACHINE_NETWORK_CIDR
+  clusterNetwork:
+    - cidr: 10.128.0.0/14                # must not overlap with existing networks
+      hostPrefix: 23
+  serviceNetwork:
+    - 172.30.0.0/16
+
+# -----------------------------------------------------------------------------
+# Platform: vSphere
+#   With platform "vsphere" the cluster provides API/Ingress VIPs itself
+#   (keepalived/haproxy), so no external load balancer is needed.
+#   vCenter credentials are OPTIONAL for the agent-based installer. If you
+#   leave them as placeholders, the install succeeds and you configure the
+#   vSphere integration (CSI storage, etc.) post-install.
+#   Alternative: "platform: none: {}" -> then you need an external LB and
+#   must remove apiVIPs/ingressVIPs.
+# -----------------------------------------------------------------------------
+platform:
+  vsphere:
+    apiVIPs:
+      - CHANGEME_API_VIP
+    ingressVIPs:
+      - CHANGEME_INGRESS_VIP
+    vcenters:
+      - server: CHANGEME_VCENTER_FQDN
+        port: 443
+        user: CHANGEME_VCENTER_USER
+        password: "CHANGEME_VCENTER_PASSWORD"
+        datacenters:
+          - CHANGEME_DATACENTER
+    failureDomains:
+      - name: fd-1
+        region: region-1
+        zone: zone-1
+        server: CHANGEME_VCENTER_FQDN    # must match vcenters[].server
+        topology:
+          datacenter: CHANGEME_DATACENTER
+          computeCluster: /CHANGEME_DATACENTER/host/CHANGEME_COMPUTE_CLUSTER
+          networks:
+            - CHANGEME_PORTGROUP
+          datastore: /CHANGEME_DATACENTER/datastore/CHANGEME_DATASTORE
+          resourcePool: /CHANGEME_DATACENTER/host/CHANGEME_COMPUTE_CLUSTER/Resources
+          folder: /CHANGEME_DATACENTER/vm/CHANGEME_CLUSTER_NAME           # folder that contains the cluster VMs
+
+# -----------------------------------------------------------------------------
+# Disconnected / mirror registry
+# -----------------------------------------------------------------------------
+# Pull secret: only the credentials for your MIRROR registry are required.
+#   echo -n 'user:password' | base64 -w0
+pullSecret: '{"auths":{"CHANGEME_MIRROR_REGISTRY":{"auth":"CHANGEME_BASE64_USER_PASS","email":"CHANGEME_EMAIL"}}}'
+
+sshKey: 'CHANGEME_SSH_PUBLIC_KEY'
+
+# CA certificate of the mirror registry (full chain, PEM)
+additionalTrustBundlePolicy: Always
+additionalTrustBundle: |
+  -----BEGIN CERTIFICATE-----
+  CHANGEME_MIRROR_REGISTRY_CA
+  -----END CERTIFICATE-----
+
+# Mirror mappings - take them from the oc-mirror output:
+#   oc-mirror v2: working-dir/cluster-resources/idms-oc-mirror.yaml
+#   (imageDigestSources replaces the deprecated imageContentSources)
+imageDigestSources:
+  - mirrors:
+      - CHANGEME_MIRROR_REGISTRY/openshift/release
+    source: quay.io/openshift-release-dev/ocp-v4.0-art-dev
+  - mirrors:
+      - CHANGEME_MIRROR_REGISTRY/openshift/release-images
+    source: quay.io/openshift-release-dev/ocp-release
+
+# Optional: proxy (normally not used in a fully disconnected environment)
+# proxy:
+#   httpProxy: http://proxy.CHANGEME_BASE_DOMAIN:3128
+#   httpsProxy: http://proxy.CHANGEME_BASE_DOMAIN:3128
+#   noProxy: .CHANGEME_BASE_DOMAIN,CHANGEME_MACHINE_NETWORK_CIDR,10.128.0.0/14,172.30.0.0/16

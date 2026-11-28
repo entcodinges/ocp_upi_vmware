@@ -1,0 +1,6 @@
+install/
+openshift-install
+*.iso
+pull-secret.json
+install-dir/auth/
+install-dir/.openshift_install*

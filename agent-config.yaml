@@ -1,0 +1,207 @@
+# =============================================================================
+# agent-config.yaml - Agent-based Installer, static IPs (no DHCP)
+#
+# Every host is matched by the MAC address of its NIC. On VMware set a
+# MANUAL MAC on each VM's network adapter (allowed range for manual MACs:
+# 00:50:56:00:00:00 - 00:50:56:3F:FF:FF) BEFORE booting the agent ISO.
+#
+# vmxnet3 NICs normally show up as "ens192" in RHCOS. If your VM hardware
+# differs, check the name in the agent ISO console (ip link).
+#
+# NOTE: openshift-install CONSUMES (deletes) this file as well.
+# =============================================================================
+apiVersion: v1beta1
+kind: AgentConfig
+metadata:
+  name: CHANGEME_CLUSTER_NAME                             # must match metadata.name in install-config.yaml
+
+# Node 0 runs the assisted-service during installation (bootstrap role).
+# Must be the IP of one of the control-plane hosts below.
+rendezvousIP: CHANGEME_MASTER0_IP
+
+# Disconnected environments: provide an internal NTP server.
+# Clock skew between nodes will make the installation fail.
+additionalNTPSources:
+  - CHANGEME_NTP_SERVER
+
+hosts:
+  # ---------------------------------------------------------------------------
+  # Control plane
+  # ---------------------------------------------------------------------------
+  - hostname: CHANGEME_MASTER0_HOSTNAME
+    role: master
+    interfaces:
+      - name: ens192
+        macAddress: "CHANGEME_MASTER0_MAC"
+    rootDeviceHints:
+      deviceName: /dev/sda
+    networkConfig:
+      interfaces:
+        - name: ens192
+          type: ethernet
+          state: up
+          mac-address: "CHANGEME_MASTER0_MAC"
+          ipv4:
+            enabled: true
+            dhcp: false
+            address:
+              - ip: CHANGEME_MASTER0_IP
+                prefix-length: CHANGEME_PREFIX_LENGTH
+          ipv6:
+            enabled: false
+      dns-resolver:
+        config:
+          search:
+            - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+            - CHANGEME_BASE_DOMAIN
+          server:
+            - CHANGEME_DNS_SERVER
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: CHANGEME_GATEWAY_IP
+            next-hop-interface: ens192
+            table-id: 254
+
+  - hostname: CHANGEME_MASTER1_HOSTNAME
+    role: master
+    interfaces:
+      - name: ens192
+        macAddress: "CHANGEME_MASTER1_MAC"
+    rootDeviceHints:
+      deviceName: /dev/sda
+    networkConfig:
+      interfaces:
+        - name: ens192
+          type: ethernet
+          state: up
+          mac-address: "CHANGEME_MASTER1_MAC"
+          ipv4:
+            enabled: true
+            dhcp: false
+            address:
+              - ip: CHANGEME_MASTER1_IP
+                prefix-length: CHANGEME_PREFIX_LENGTH
+          ipv6:
+            enabled: false
+      dns-resolver:
+        config:
+          search:
+            - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+            - CHANGEME_BASE_DOMAIN
+          server:
+            - CHANGEME_DNS_SERVER
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: CHANGEME_GATEWAY_IP
+            next-hop-interface: ens192
+            table-id: 254
+
+  - hostname: CHANGEME_MASTER2_HOSTNAME
+    role: master
+    interfaces:
+      - name: ens192
+        macAddress: "CHANGEME_MASTER2_MAC"
+    rootDeviceHints:
+      deviceName: /dev/sda
+    networkConfig:
+      interfaces:
+        - name: ens192
+          type: ethernet
+          state: up
+          mac-address: "CHANGEME_MASTER2_MAC"
+          ipv4:
+            enabled: true
+            dhcp: false
+            address:
+              - ip: CHANGEME_MASTER2_IP
+                prefix-length: CHANGEME_PREFIX_LENGTH
+          ipv6:
+            enabled: false
+      dns-resolver:
+        config:
+          search:
+            - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+            - CHANGEME_BASE_DOMAIN
+          server:
+            - CHANGEME_DNS_SERVER
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: CHANGEME_GATEWAY_IP
+            next-hop-interface: ens192
+            table-id: 254
+
+  # ---------------------------------------------------------------------------
+  # Workers
+  # ---------------------------------------------------------------------------
+  - hostname: CHANGEME_WORKER0_HOSTNAME
+    role: worker
+    interfaces:
+      - name: ens192
+        macAddress: "CHANGEME_WORKER0_MAC"
+    rootDeviceHints:
+      deviceName: /dev/sda
+    networkConfig:
+      interfaces:
+        - name: ens192
+          type: ethernet
+          state: up
+          mac-address: "CHANGEME_WORKER0_MAC"
+          ipv4:
+            enabled: true
+            dhcp: false
+            address:
+              - ip: CHANGEME_WORKER0_IP
+                prefix-length: CHANGEME_PREFIX_LENGTH
+          ipv6:
+            enabled: false
+      dns-resolver:
+        config:
+          search:
+            - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+            - CHANGEME_BASE_DOMAIN
+          server:
+            - CHANGEME_DNS_SERVER
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: CHANGEME_GATEWAY_IP
+            next-hop-interface: ens192
+            table-id: 254
+
+  - hostname: CHANGEME_WORKER1_HOSTNAME
+    role: worker
+    interfaces:
+      - name: ens192
+        macAddress: "CHANGEME_WORKER1_MAC"
+    rootDeviceHints:
+      deviceName: /dev/sda
+    networkConfig:
+      interfaces:
+        - name: ens192
+          type: ethernet
+          state: up
+          mac-address: "CHANGEME_WORKER1_MAC"
+          ipv4:
+            enabled: true
+            dhcp: false
+            address:
+              - ip: CHANGEME_WORKER1_IP
+                prefix-length: CHANGEME_PREFIX_LENGTH
+          ipv6:
+            enabled: false
+      dns-resolver:
+        config:
+          search:
+            - CHANGEME_CLUSTER_NAME.CHANGEME_BASE_DOMAIN
+            - CHANGEME_BASE_DOMAIN
+          server:
+            - CHANGEME_DNS_SERVER
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: CHANGEME_GATEWAY_IP
+            next-hop-interface: ens192
+            table-id: 254
